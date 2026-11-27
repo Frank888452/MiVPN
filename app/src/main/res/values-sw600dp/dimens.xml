@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="pad">36dp</dimen>
-    <dimen name="gap">10dp</dimen>
-    <dimen name="card_h">100dp</dimen>
-    <dimen name="t_title">44sp</dimen>
-    <dimen name="t_card">30sp</dimen>
-    <dimen name="t_connect">44sp</dimen>
-    <dimen name="t_msg">22sp</dimen>
-    <dimen name="t_small">20sp</dimen>
-    <dimen name="t_label">17sp</dimen>
-    <dimen name="t_value">26sp</dimen>
+    <dimen name="pad">24dp</dimen>
+    <dimen name="gap">8dp</dimen>
+    <dimen name="card_h">64dp</dimen>
+    <dimen name="btn_h">84dp</dimen>
+    <dimen name="t_title">30sp</dimen>
+    <dimen name="t_card">20sp</dimen>
+    <dimen name="t_connect">28sp</dimen>
+    <dimen name="t_msg">18sp</dimen>
+    <dimen name="t_small">16sp</dimen>
+    <dimen name="t_label">13sp</dimen>
+    <dimen name="t_value">20sp</dimen>
 </resources>

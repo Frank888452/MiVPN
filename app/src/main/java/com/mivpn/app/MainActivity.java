@@ -30,13 +30,13 @@ import java.util.List;
 public class MainActivity extends Activity implements VpnController.Listener {
     private static final int REQ_API = 1;
     private static final int REQ_VPN = 2;
-    private static final String[] KEYS = {"MX", "CO", "BO", "AUTO"};
+    private static final String[] KEYS = {"JP", "KR", "AUTO", "MX", "CO", "BO"};
 
-    private final TextView[] cards = new TextView[4];
+    private final TextView[] cards = new TextView[6];
     private TextView btnRefresh, btnConnect, btnReconnect, tvMsg, vCountry, vPing, vIp, vTime;
     private SharedPreferences prefs;
     private VpnController vpn;
-    private String selected = "AUTO";
+    private String selected = "JP";
     private boolean autoReconnect;
     private boolean refreshing;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -82,15 +82,13 @@ public class MainActivity extends Activity implements VpnController.Listener {
         prefs = getSharedPreferences("mivpn", MODE_PRIVATE);
         vpn = MiVpnApp.of(this);
 
-        selected = prefs.getString("country", "AUTO");
+        selected = prefs.getString("country", "JP");
         autoReconnect = prefs.getBoolean("autoReconnect", false);
         vpn.setCountry(selected);
         vpn.setAutoReconnect(autoReconnect);
 
-        cards[0] = (TextView) findViewById(R.id.card_mx);
-        cards[1] = (TextView) findViewById(R.id.card_co);
-        cards[2] = (TextView) findViewById(R.id.card_bo);
-        cards[3] = (TextView) findViewById(R.id.card_auto);
+        int[] ids = {R.id.card_jp, R.id.card_kr, R.id.card_auto, R.id.card_mx, R.id.card_co, R.id.card_bo};
+        for (int i = 0; i < ids.length; i++) cards[i] = (TextView) findViewById(ids[i]);
         btnRefresh = (TextView) findViewById(R.id.btnRefresh);
         btnConnect = (TextView) findViewById(R.id.btnConnect);
         btnReconnect = (TextView) findViewById(R.id.btnReconnect);
@@ -100,7 +98,7 @@ public class MainActivity extends Activity implements VpnController.Listener {
         vIp = (TextView) findViewById(R.id.vIp);
         vTime = (TextView) findViewById(R.id.vTime);
 
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < cards.length; i++) {
             final String key = KEYS[i];
             cards[i].setOnFocusChangeListener(focusAnim);
             cards[i].setOnClickListener(new View.OnClickListener() {
@@ -223,13 +221,13 @@ public class MainActivity extends Activity implements VpnController.Listener {
                 String r;
                 try {
                     List<Node> all = vpn.repo().load(true);
-                    int mx = 0, co = 0, bo = 0;
+                    int jp = 0, kr = 0, otros = 0;
                     for (Node n : all) {
-                        if ("MX".equals(n.country)) mx++;
-                        else if ("CO".equals(n.country)) co++;
-                        else if ("BO".equals(n.country)) bo++;
+                        if ("JP".equals(n.country)) jp++;
+                        else if ("KR".equals(n.country)) kr++;
+                        else otros++;
                     }
-                    r = "Nodos útiles: México " + mx + " · Colombia " + co + " · Bolivia " + bo;
+                    r = "Nodos útiles: Japón " + jp + " · Corea " + kr + " · otros " + otros;
                 } catch (IOException e) {
                     r = "No se pudo descargar la lista de servidores.";
                 }
@@ -274,9 +272,9 @@ public class MainActivity extends Activity implements VpnController.Listener {
     }
 
     private void renderSelection() {
-        for (int i = 0; i < 4; i++) cards[i].setSelected(KEYS[i].equals(selected));
-        int idx = 3;
-        for (int i = 0; i < 4; i++) if (KEYS[i].equals(selected)) idx = i;
+        for (int i = 0; i < cards.length; i++) cards[i].setSelected(KEYS[i].equals(selected));
+        int idx = 2;
+        for (int i = 0; i < cards.length; i++) if (KEYS[i].equals(selected)) idx = i;
         btnConnect.setNextFocusUpId(cards[idx].getId());
         btnRefresh.setNextFocusDownId(cards[idx].getId());
     }

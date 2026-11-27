@@ -4,7 +4,7 @@ package com.mivpn.app;
 final class Node {
     final String host;
     final String ip;
-    final String country;   // MX, CO, BO
+    final String country;   // JP, KR, MX, CO, BO
     final int ping;         // ms
     final long speed;       // bits por segundo
     final String b64;       // OpenVPN_ConfigData_Base64
@@ -26,6 +26,8 @@ final class Node {
     }
 
     static String countryName(String key) {
+        if ("JP".equals(key)) return "Japón";
+        if ("KR".equals(key)) return "Corea del Sur";
         if ("MX".equals(key)) return "México";
         if ("CO".equals(key)) return "Colombia";
         if ("BO".equals(key)) return "Bolivia";

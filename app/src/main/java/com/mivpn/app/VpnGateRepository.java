@@ -16,7 +16,7 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-/** Descarga el feed de VPN Gate en streaming, guarda solo MX/CO/BO y cachea 15 minutos. */
+/** Descarga el feed de VPN Gate en streaming, guarda solo JP/KR/MX/CO/BO y cachea 15 minutos. */
 final class VpnGateRepository {
     static final String[] FEEDS = {
             "http://www.vpngate.net/api/iphone/",
@@ -30,8 +30,8 @@ final class VpnGateRepository {
     private final File tmpFile;
 
     VpnGateRepository(Context c) {
-        cacheFile = new File(c.getCacheDir(), "vpngate_nodes.csv");
-        tmpFile = new File(c.getCacheDir(), "vpngate_nodes.tmp");
+        cacheFile = new File(c.getCacheDir(), "vpngate_nodes_v2.csv");
+        tmpFile = new File(c.getCacheDir(), "vpngate_nodes_v2.tmp");
     }
 
     /** Bloqueante: llamar desde un hilo de fondo. Devuelve los nodos ordenados de mejor a peor. */
@@ -91,7 +91,7 @@ final class VpnGateRepository {
                 String[] f = line.split(",");
                 if (f.length < 15) continue;
                 String cc = f[6];
-                if ("MX".equals(cc) || "CO".equals(cc) || "BO".equals(cc)) {
+                if ("JP".equals(cc) || "KR".equals(cc) || "MX".equals(cc) || "CO".equals(cc) || "BO".equals(cc)) {
                     w.write(line);
                     w.newLine();
                 }
