@@ -1,0 +1,4 @@
+// Versiones verificadas entre sí: AGP 8.5.2 requiere Gradle >= 8.7 y JDK 17.
+plugins {
+    id 'com.android.application' version '8.5.2' apply false
+}

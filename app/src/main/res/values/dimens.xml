@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="pad">16dp</dimen>
+    <dimen name="gap">6dp</dimen>
+    <dimen name="card_h">64dp</dimen>
+    <dimen name="t_title">28sp</dimen>
+    <dimen name="t_card">17sp</dimen>
+    <dimen name="t_connect">26sp</dimen>
+    <dimen name="t_msg">14sp</dimen>
+    <dimen name="t_small">14sp</dimen>
+    <dimen name="t_label">11sp</dimen>
+    <dimen name="t_value">15sp</dimen>
+</resources>

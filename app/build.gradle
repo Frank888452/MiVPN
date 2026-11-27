@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.mivpn.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.mivpn.app'
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+        // Sin código nativo propio: el APK sirve igual en armeabi-v7a y arm64-v8a.
+    }
+
+    buildFeatures {
+        aidl true
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug   // firmado con la clave debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+// Sin dependencias: ni AndroidX, ni Google Play Services, ni Firebase, ni anuncios.
+dependencies {
+}
