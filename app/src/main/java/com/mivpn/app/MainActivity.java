@@ -9,8 +9,16 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.RemoteException;
 import android.os.SystemClock;
+import android.graphics.Color;
 import android.view.View;
+import android.widget.ScrollView;
 import android.widget.TextView;
+
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 
 import java.io.IOException;
 import java.net.Inet4Address;
@@ -49,9 +57,27 @@ public class MainActivity extends Activity implements VpnController.Listener {
         }
     };
 
+    private boolean failed;
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        File crash = new File(getFilesDir(), "crash.txt");
+        if (crash.exists()) {
+            String txt = readAndDelete(crash);
+            failed = true;
+            showText("MiVPN se cerró la vez anterior por este error.\nSacale una foto y pasásela a Claude. Volvé atrás y abrí de nuevo.\n\n" + txt);
+            return;
+        }
+        try {
+            init();
+        } catch (Throwable t) {
+            failed = true;
+            showText("Error al iniciar MiVPN (sacale una foto):\n\n" + stack(t));
+        }
+    }
+
+    private void init() {
         setContentView(R.layout.activity_main);
         prefs = getSharedPreferences("mivpn", MODE_PRIVATE);
         vpn = MiVpnApp.of(this);
@@ -117,17 +143,24 @@ public class MainActivity extends Activity implements VpnController.Listener {
     @Override
     protected void onStart() {
         super.onStart();
-        vpn.setListener(this);
-        if (!vpn.bind()) {
-            vpn.info("Falta instalar OpenVPN for Android (ics-openvpn). Mirá el LEEME.");
+        if (failed) return;
+        try {
+            vpn.setListener(this);
+            if (!vpn.bind()) {
+                vpn.info("Falta instalar OpenVPN for Android (ics-openvpn).");
+            }
+            onStateChanged();
+            ui.post(tick);
+        } catch (Throwable t) {
+            failed = true;
+            showText("Error en MiVPN (sacale una foto):\n\n" + stack(t));
         }
-        onStateChanged();
-        ui.post(tick);
     }
 
     @Override
     protected void onStop() {
         super.onStop();
+        if (failed) return;
         vpn.setListener(null);
         ui.removeCallbacks(tick);
     }
@@ -167,6 +200,7 @@ public class MainActivity extends Activity implements VpnController.Listener {
             vpn.info("OpenVPN for Android rechazó la solicitud.");
             return;
         }
+        vpn.registerCallback(); // ya autorizada: ahora sí podemos recibir el estado
         vpn.connect(selected);
     }
 
@@ -267,6 +301,39 @@ public class MainActivity extends Activity implements VpnController.Listener {
             vIp.setText("—");
             vTime.setText("00:00:00");
         }
+    }
+
+    private static String stack(Throwable t) {
+        StringWriter sw = new StringWriter();
+        t.printStackTrace(new PrintWriter(sw));
+        return sw.toString();
+    }
+
+    private static String readAndDelete(File f) {
+        StringBuilder sb = new StringBuilder();
+        try {
+            BufferedReader r = new BufferedReader(new FileReader(f));
+            String line;
+            int n = 0;
+            while ((line = r.readLine()) != null && n++ < 40) sb.append(line).append('\n');
+            r.close();
+        } catch (Exception ignored) { }
+        f.delete();
+        return sb.toString();
+    }
+
+    private void showText(String text) {
+        TextView tv = new TextView(this);
+        tv.setText(text);
+        tv.setTextColor(Color.WHITE);
+        tv.setTextSize(13);
+        tv.setPadding(24, 24, 24, 24);
+        ScrollView sv = new ScrollView(this);
+        sv.setBackgroundColor(Color.BLACK);
+        sv.setFocusable(true);
+        sv.addView(tv);
+        setContentView(sv);
+        sv.requestFocus();
     }
 
     private static String tunnelIp() {

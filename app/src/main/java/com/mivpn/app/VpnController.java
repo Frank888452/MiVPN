@@ -37,6 +37,7 @@ final class VpnController {
     private Listener listener;
     private IOpenVPNAPIService api;
     private boolean bindOk;
+    private boolean cbRegistered;
 
     private State state = State.DISCONNECTED;
     private String message = "Desconectado";
@@ -60,15 +61,14 @@ final class VpnController {
         @Override
         public void onServiceConnected(ComponentName name, IBinder binder) {
             api = IOpenVPNAPIService.Stub.asInterface(binder);
-            try {
-                api.registerStatusCallback(statusCb);
-            } catch (RemoteException ignored) { }
+            registerCallback(); // si todavía no está autorizada, falla en silencio y se reintenta luego
             notifyListener();
         }
 
         @Override
         public void onServiceDisconnected(ComponentName name) {
             api = null;
+            cbRegistered = false;
         }
     };
 
@@ -102,6 +102,18 @@ final class VpnController {
     void setAutoReconnect(boolean v) { autoReconnect = v; }
     void setCountry(String c) { if (state == State.DISCONNECTED) country = c; }
 
+    /** Registra el aviso de estado. Solo funciona una vez que OpenVPN for Android autorizó a MiVPN. */
+    boolean registerCallback() {
+        if (cbRegistered || api == null) return cbRegistered;
+        try {
+            api.registerStatusCallback(statusCb);
+            cbRegistered = true;
+        } catch (Throwable e) {   // SecurityException = "Unauthorized OpenVPN API Caller"
+            cbRegistered = false;
+        }
+        return cbRegistered;
+    }
+
     /** Se conecta al servicio de OpenVPN for Android. false => no está instalado. */
     boolean bind() {
         if (bindOk) return true;
@@ -126,6 +138,7 @@ final class VpnController {
     void connect(String countryKey) {
         country = countryKey;
         userStopped = false;
+        registerCallback();
         final int g = ++gen;
         h.removeCallbacks(attemptTimeout);
         setState(State.SEARCHING, "Buscando mejor servidor...");
